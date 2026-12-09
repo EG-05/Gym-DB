@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Iron Beast Gym</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🏋️ Iron Beast Gym</div>
+  <nav>
+    <% const links = [['/', 'Dashboard'], ['/members', 'Members'], ['/payments', 'Payments'], ['/attendance', 'Attendance'], ['/sessions', 'Sessions'], ['/equipment', 'Equipment'], ['/reports', 'Reports'], ['/admin', 'Plans & Trainers']]; %>
+    <% links.forEach(([href, label]) => { const on = href === '/' ? path === '/' : path.startsWith(href); %>
+      <a href="<%= href %>" class="<%= on ? 'active' : '' %>"><%= label %></a>
+    <% }) %>
+  </nav>
+</header>
+<main>
+  <h1><%= title %></h1>
+  <% if (ok) { %><div class="flash ok">✔ <%= ok %></div><% } %>
+  <% if (err) { %><div class="flash err">✖ <%= err %></div><% } %>

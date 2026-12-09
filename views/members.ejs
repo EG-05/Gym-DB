@@ -1,0 +1,22 @@
+<%- include('partials/header', { title: 'Members' }) %>
+<div class="card">
+  <form class="form" method="get" action="/members">
+    <label>Search name or phone <input name="q" value="<%= q %>"></label>
+    <label>Status
+      <select name="status"><option value="">All</option>
+        <% ['Active','Inactive','Suspended'].forEach(s => { %><option <%= status === s ? 'selected' : '' %>><%= s %></option><% }) %>
+      </select></label>
+    <div><button>Search</button> <a href="/members/new"><button type="button" class="ok">+ Register member</button></a></div>
+  </form>
+</div>
+<div class="card">
+  <table><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Current plan</th><th>Valid until</th><th>Status</th></tr>
+  <% members.forEach(m => { %>
+    <tr><td><%= m.member_id %></td><td><a href="/members/<%= m.member_id %>"><%= m.member_name %></a></td>
+        <td><%= m.phone %></td><td><%= m.email || '-' %></td><td><%= m.plan_name || '-' %></td><td><%= fmtDate(m.end_date) %></td>
+        <td><span class="badge b-<%= m.status %>"><%= m.status %></span></td></tr>
+  <% }) %>
+  <% if (!members.length) { %><tr><td colspan="7" class="muted">No members found</td></tr><% } %>
+  </table>
+</div>
+<%- include('partials/footer') %>

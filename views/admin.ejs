@@ -1,0 +1,40 @@
+<%- include('partials/header', { title: 'Plans & Trainers' }) %>
+<div class="card">
+  <h2>Membership plans</h2>
+  <table><tr><th>Plan</th><th>Days</th><th>Price</th><th>Trainer</th><th>Active</th><th>Change price</th><th></th></tr>
+  <% plans.forEach(p => { %>
+    <tr><td><%= p.plan_name %><br><span class="muted"><%= p.description %></span></td><td><%= p.duration_days %></td><td><%= pkr(p.price) %></td><td><%= p.requires_trainer ? 'Yes' : 'No' %></td><td><%= p.active_count %></td>
+      <td><form class="inline" method="post" action="/plans/<%= p.plan_id %>/price"><input name="price" type="number" step="0.01" style="width:110px" value="<%= p.price %>"><button class="secondary">Save</button></form></td>
+      <td><form class="inline" method="post" action="/plans/<%= p.plan_id %>/delete"><button class="danger">Delete</button></form></td></tr>
+  <% }) %>
+  </table>
+  <h2 style="margin-top:16px">Add plan</h2>
+  <form class="form" method="post" action="/plans">
+    <label>Name <input name="plan_name" required></label>
+    <label>Duration (days) <input name="duration_days" type="number" required></label>
+    <label>Price (PKR) <input name="price" type="number" step="0.01" required></label>
+    <label>Description <input name="description"></label>
+    <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="requires_trainer"> Needs trainer</label>
+    <div><button class="ok">Add plan</button></div>
+  </form>
+</div>
+<div class="card">
+  <h2>Trainers</h2>
+  <table><tr><th>Name</th><th>Phone</th><th>Email</th><th>Specialization</th><th>Commission</th><th>Active clients</th><th></th></tr>
+  <% trainers.forEach(t => { %>
+    <tr><td><%= t.first_name %> <%= t.last_name %></td><td><%= t.phone %></td><td><%= t.email || '-' %></td><td><%= t.specialization %></td><td><%= Math.round(t.commission_rate * 100) %>%</td><td><%= t.clients %></td>
+      <td><form class="inline" method="post" action="/trainers/<%= t.trainer_id %>/delete"><button class="danger">Delete</button></form></td></tr>
+  <% }) %>
+  </table>
+  <h2 style="margin-top:16px">Add trainer</h2>
+  <form class="form" method="post" action="/trainers">
+    <label>First name <input name="first_name" required></label>
+    <label>Last name <input name="last_name" required></label>
+    <label>Phone <input name="phone" required></label>
+    <label>Email <input name="email" type="email"></label>
+    <label>Specialization <input name="specialization"></label>
+    <label>Commission (0–1) <input name="commission_rate" type="number" step="0.01" min="0" max="1" value="0.5"></label>
+    <div><button class="ok">Add trainer</button></div>
+  </form>
+</div>
+<%- include('partials/footer') %>

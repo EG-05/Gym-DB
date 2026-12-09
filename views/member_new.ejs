@@ -1,0 +1,22 @@
+<%- include('partials/header', { title: 'Register new member' }) %>
+<div class="card">
+  <p class="muted">Calls <code>sp_register_member</code>: creates the member, the first membership and both fees (PKR 5,000 registration + plan price) in one transaction.</p>
+  <form class="form" method="post" action="/members">
+    <label>First name* <input name="first_name" required></label>
+    <label>Last name* <input name="last_name" required></label>
+    <label>Phone* <input name="phone" required pattern="\+?[0-9]{10,13}" placeholder="03001234567"></label>
+    <label>Email (optional) <input name="email" type="email"></label>
+    <label>Date of birth* <input name="dob" type="date" required></label>
+    <label>Gender* <select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></label>
+    <label style="grid-column: 1 / -1">Fitness goals <textarea name="fitness_goals" rows="2" placeholder="e.g. weight loss, push/pull/legs"></textarea></label>
+    <label>Plan* <select name="plan_id">
+      <% plans.forEach(p => { %><option value="<%= p.plan_id %>"><%= p.plan_name %> — <%= pkr(p.price) %><%= p.requires_trainer ? ' (needs trainer)' : '' %></option><% }) %>
+    </select></label>
+    <label>Trainer (training plans only) <select name="trainer_id"><option value="">— none —</option>
+      <% trainers.forEach(t => { %><option value="<%= t.trainer_id %>"><%= t.trainer_name %></option><% }) %>
+    </select></label>
+    <label>Payment method <select name="payment_method"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select></label>
+    <div><button class="ok">Register &amp; record fees</button></div>
+  </form>
+</div>
+<%- include('partials/footer') %>

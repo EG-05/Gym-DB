@@ -1,0 +1,71 @@
+<%- include('partials/header', { title: m.first_name + ' ' + m.last_name }) %>
+<div class="grid">
+  <div class="card">
+    <h2>Profile <span class="badge b-<%= m.status %>"><%= m.status %></span></h2>
+    <form class="form" method="post" action="/members/<%= m.member_id %>/update">
+      <label>First name <input name="first_name" value="<%= m.first_name %>" required></label>
+      <label>Last name <input name="last_name" value="<%= m.last_name %>" required></label>
+      <label>Phone <input name="phone" value="<%= m.phone %>" required></label>
+      <label>Email <input name="email" value="<%= m.email || '' %>"></label>
+      <label>Status <select name="status"><% ['Active','Inactive','Suspended'].forEach(s => { %><option <%= m.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></label>
+      <label>Date of birth <input value="<%= fmtDate(m.dob) %>" disabled></label>
+      <label style="grid-column: 1 / -1">Fitness goals <textarea name="fitness_goals" rows="2"><%= m.fitness_goals || '' %></textarea></label>
+      <div><button>Save changes</button></div>
+    </form>
+    <form method="post" action="/members/<%= m.member_id %>/delete" style="margin-top:10px">
+      <button class="danger">Delete member</button> <span class="muted">(refused by the database if the member has payment history)</span>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Renew membership</h2>
+    <p class="muted">Calls <code>sp_renew_membership</code>. The new period starts the day after the current one ends.</p>
+    <form class="form" method="post" action="/members/<%= m.member_id %>/renew">
+      <label>Plan <select name="plan_id"><% plans.forEach(p => { %><option value="<%= p.plan_id %>"><%= p.plan_name %> — <%= pkr(p.price) %></option><% }) %></select></label>
+      <label>Trainer <select name="trainer_id"><option value="">— none —</option><% trainers.forEach(t => { %><option value="<%= t.trainer_id %>"><%= t.trainer_name %></option><% }) %></select></label>
+      <label>Method <select name="payment_method"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="paid_now" checked> Paid now</label>
+      <div><button class="ok">Renew</button></div>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <h2>Memberships</h2>
+  <table><tr><th>#</th><th>Plan</th><th>Trainer</th><th>Start</th><th>End</th><th>Status</th><th></th></tr>
+  <% memberships.forEach(x => { %>
+    <tr><td><%= x.membership_id %></td><td><%= x.plan_name %></td><td><%= x.trainer_name || '-' %></td><td><%= fmtDate(x.start_date) %></td><td><%= fmtDate(x.end_date) %></td>
+      <td><span class="badge b-<%= x.status %>"><%= x.status %></span></td>
+      <td><% if (x.status === 'Active' || x.status === 'Renewed') { %><form class="inline" method="post" action="/memberships/<%= x.membership_id %>/cancel"><button class="secondary">Cancel</button></form><% } %></td></tr>
+  <% }) %>
+  </table>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>Payments</h2>
+    <table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Method</th><th>Status</th><th></th></tr>
+    <% payments.forEach(p => { %>
+      <tr><td><%= fmtDate(p.payment_date) %></td><td><%= p.payment_type %></td><td><%= pkr(p.amount) %></td><td><%= p.payment_method %></td>
+        <td><span class="badge b-<%= p.status %>"><%= p.status %></span></td>
+        <td><% if (p.status !== 'Paid') { %><form class="inline" method="post" action="/payments/<%= p.payment_id %>/settle"><button class="ok">Mark paid</button></form><% } %></td></tr>
+    <% }) %>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Recent attendance</h2>
+    <table><tr><th>Date</th><th>In</th><th>Out</th></tr>
+    <% attendance.forEach(a => { %>
+      <tr><td><%= fmtDate(a.check_in_time) %></td><td><%= fmtTime(a.check_in_time) %></td><td><%= a.check_out_time ? fmtTime(a.check_out_time) : 'inside' %></td></tr>
+    <% }) %>
+    <% if (!attendance.length) { %><tr><td colspan="3" class="muted">No visits yet</td></tr><% } %>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <h2>Training sessions</h2>
+  <table><tr><th>Date</th><th>Time</th><th>Trainer</th><th>Session</th><th>Equipment</th><th>Status</th></tr>
+  <% sessions.forEach(s => { %>
+    <tr><td><%= fmtDate(s.session_date) %></td><td><%= s.start_time.slice(0,5) %>–<%= s.end_time.slice(0,5) %></td><td><%= s.trainer_name %></td><td><%= s.session_name %></td><td><%= s.equipment %></td><td><span class="badge b-<%= s.status %>"><%= s.status %></span></td></tr>
+  <% }) %>
+  <% if (!sessions.length) { %><tr><td colspan="6" class="muted">No sessions</td></tr><% } %>
+  </table>
+</div>
+<%- include('partials/footer') %>

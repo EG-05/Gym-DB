@@ -1,0 +1,32 @@
+<%- include('partials/header', { title: 'Payments' }) %>
+<div class="card">
+  <h2>Record a payment</h2>
+  <form class="form" method="post" action="/payments">
+    <label>Membership <select name="membership_id"><% memberships.forEach(m => { %><option value="<%= m.membership_id %>"><%= m.member_name %> — <%= m.plan_name %> (#<%= m.membership_id %>)</option><% }) %></select></label>
+    <label>Type <select name="payment_type"><option>Membership</option><option>Registration</option></select></label>
+    <label>Amount (PKR) <input name="amount" type="number" step="0.01" required></label>
+    <label>Method <select name="payment_method"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select></label>
+    <label>Status <select name="status"><option>Paid</option><option>Pending</option></select></label>
+    <div><button class="ok">Record payment</button></div>
+  </form>
+</div>
+<div class="card">
+  <h2>Pending &amp; overdue fees (view <code>v_outstanding_payments</code>)</h2>
+  <table><tr><th>Member</th><th>Phone</th><th>Plan</th><th>Amount</th><th>Billed</th><th>Days</th><th>Status</th><th></th></tr>
+  <% outstanding.forEach(p => { %>
+    <tr><td><a href="/members/<%= p.member_id %>"><%= p.member_name %></a></td><td><%= p.phone %></td><td><%= p.plan_name %></td><td><%= pkr(p.amount) %></td>
+      <td><%= fmtDate(p.payment_date) %></td><td><%= p.days_outstanding %></td><td><span class="badge b-<%= p.status %>"><%= p.status %></span></td>
+      <td><form class="inline" method="post" action="/payments/<%= p.payment_id %>/settle"><select name="payment_method"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select><button class="ok">Mark paid</button></form></td></tr>
+  <% }) %>
+  <% if (!outstanding.length) { %><tr><td colspan="8" class="muted">Nothing outstanding</td></tr><% } %>
+  </table>
+</div>
+<div class="card">
+  <h2>Recent payments</h2>
+  <table><tr><th>#</th><th>Date</th><th>Member</th><th>Type</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+  <% recent.forEach(p => { %>
+    <tr><td><%= p.payment_id %></td><td><%= fmtDate(p.payment_date) %></td><td><a href="/members/<%= p.member_id %>"><%= p.member_name %></a></td><td><%= p.payment_type %></td><td><%= pkr(p.amount) %></td><td><%= p.payment_method %></td><td><span class="badge b-<%= p.status %>"><%= p.status %></span></td></tr>
+  <% }) %>
+  </table>
+</div>
+<%- include('partials/footer') %>

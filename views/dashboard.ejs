@@ -1,0 +1,36 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+<div class="stats">
+  <div class="stat"><div class="n"><%= s.active_members %></div><div class="l">Active members</div></div>
+  <div class="stat"><div class="n"><%= s.inside_now %></div><div class="l">In the gym now</div></div>
+  <div class="stat"><div class="n"><%= s.checkins_today %></div><div class="l">Check-ins today</div></div>
+  <div class="stat"><div class="n"><%= pkr(s.revenue_month) %></div><div class="l">Revenue this month</div></div>
+  <div class="stat"><div class="n"><a href="/payments"><%= s.outstanding %></a></div><div class="l">Pending / overdue fees</div></div>
+  <div class="stat"><div class="n"><a href="/equipment"><%= s.equipment_due %></a></div><div class="l">Equipment needing service</div></div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>Memberships ending within 7 days</h2>
+    <table><tr><th>Member</th><th>Plan</th><th>Ends</th><th>Days left</th></tr>
+    <% expiring.forEach(r => { %>
+      <tr><td><a href="/members/<%= r.member_id %>"><%= r.member_name %></a><br><span class="muted"><%= r.phone %></span></td>
+          <td><%= r.plan_name %></td><td><%= fmtDate(r.end_date) %></td><td><%= r.days_left %></td></tr>
+    <% }) %>
+    <% if (!expiring.length) { %><tr><td colspan="4" class="muted">None</td></tr><% } %>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Today's training sessions</h2>
+    <table><tr><th>Time</th><th>Trainer</th><th>Member</th><th>Session</th></tr>
+    <% sessions.forEach(r => { %>
+      <tr><td><%= r.start_time.slice(0,5) %>–<%= r.end_time.slice(0,5) %></td><td><%= r.trainer_name %></td><td><%= r.member_name %></td><td><%= r.session_name %></td></tr>
+    <% }) %>
+    <% if (!sessions.length) { %><tr><td colspan="4" class="muted">No sessions today</td></tr><% } %>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <h2>Daily housekeeping</h2>
+  <p class="muted">Runs the stored procedure <code>sp_daily_maintenance</code>: expires ended memberships, marks members without a valid membership Inactive, and flags pending fees older than 7 days as Overdue (which suspends the member through a trigger).</p>
+  <form method="post" action="/maintenance"><button>Run daily maintenance</button></form>
+</div>
+<%- include('partials/footer') %>

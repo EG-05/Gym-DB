@@ -1,0 +1,34 @@
+<%- include('partials/header', { title: 'Training sessions' }) %>
+<div class="card">
+  <h2>Book a session</h2>
+  <p class="muted">Calls <code>sp_book_session</code>. The UNIQUE (trainer, date, start time) constraint and the trigger <code>trg_session_no_overlap</code> stop double booking.</p>
+  <form class="form" method="post" action="/sessions">
+    <label>Trainer <select name="trainer_id"><% trainers.forEach(t => { %><option value="<%= t.trainer_id %>"><%= t.trainer_name %></option><% }) %></select></label>
+    <label>Member <select name="member_id"><% members.forEach(m => { %><option value="<%= m.member_id %>"><%= m.member_name %></option><% }) %></select></label>
+    <label>Session name <input name="session_name" required placeholder="e.g. Leg day"></label>
+    <label>Date <input name="session_date" type="date" required></label>
+    <label>Start <input name="start_time" type="time" required value="17:00"></label>
+    <label>End <input name="end_time" type="time" required value="18:00"></label>
+    <div><button class="ok">Book</button></div>
+  </form>
+</div>
+<div class="card">
+  <h2>Schedule (view <code>v_trainer_schedule</code>, last 7 days onward)</h2>
+  <table><tr><th>Date</th><th>Time</th><th>Trainer</th><th>Member</th><th>Session</th><th>Equipment</th><th>Status</th><th>Actions</th></tr>
+  <% sessions.forEach(s => { %>
+    <tr><td><%= fmtDate(s.session_date) %></td><td><%= s.start_time.slice(0,5) %>–<%= s.end_time.slice(0,5) %></td><td><%= s.trainer_name %></td>
+      <td><a href="/members/<%= s.member_id %>"><%= s.member_name %></a></td><td><%= s.session_name %></td><td><%= s.equipment %></td>
+      <td><span class="badge b-<%= s.status %>"><%= s.status %></span></td>
+      <td>
+        <% if (s.status === 'Scheduled') { %>
+          <form class="inline" method="post" action="/sessions/<%= s.session_id %>/equipment">
+            <select name="equipment_id"><% equipment.forEach(e => { %><option value="<%= e.equipment_id %>"><%= e.equipment_name %></option><% }) %></select><button class="secondary">+ Equipment</button></form>
+          <form class="inline" method="post" action="/sessions/<%= s.session_id %>/status"><input type="hidden" name="status" value="Completed"><button class="ok">Done</button></form>
+          <form class="inline" method="post" action="/sessions/<%= s.session_id %>/status"><input type="hidden" name="status" value="Cancelled"><button class="secondary">Cancel</button></form>
+        <% } %>
+        <form class="inline" method="post" action="/sessions/<%= s.session_id %>/delete"><button class="danger">Delete</button></form>
+      </td></tr>
+  <% }) %>
+  </table>
+</div>
+<%- include('partials/footer') %>

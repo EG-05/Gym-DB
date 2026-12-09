@@ -1,0 +1,30 @@
+<%- include('partials/header', { title: 'Reports' }) %>
+<div class="grid">
+  <div class="card">
+    <h2>Daily revenue, last 30 days (<code>v_daily_revenue</code>)</h2>
+    <table><tr><th>Date</th><th class="right">Registration</th><th class="right">Membership</th><th class="right">Total</th></tr>
+    <% revenue.forEach(r => { %><tr><td><%= fmtDate(r.payment_date) %></td><td class="right"><%= pkr(r.registration_revenue) %></td><td class="right"><%= pkr(r.membership_revenue) %></td><td class="right"><b><%= pkr(r.total_revenue) %></b></td></tr><% }) %>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Trainer earnings (<code>v_trainer_earnings</code>)</h2>
+    <table><tr><th>Month</th><th>Trainer</th><th>Clients</th><th class="right">Training revenue</th><th class="right">Earnings</th></tr>
+    <% earnings.forEach(r => { %><tr><td><%= fmtDate(r.month).slice(0,7) %></td><td><%= r.trainer_name %></td><td><%= r.clients %></td><td class="right"><%= pkr(r.training_revenue) %></td><td class="right"><b><%= pkr(r.trainer_earnings) %></b></td></tr><% }) %>
+    </table>
+  </div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>Monthly attendance (<code>v_monthly_attendance</code>)</h2>
+    <table><tr><th>Month</th><th>Member</th><th>Visits</th><th>Avg minutes</th></tr>
+    <% attendance.forEach(r => { %><tr><td><%= fmtDate(r.month).slice(0,7) %></td><td><a href="/members/<%= r.member_id %>"><%= r.member_name %></a></td><td><%= r.visits %></td><td><%= r.avg_minutes ?? '-' %></td></tr><% }) %>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Equipment due for service (<code>v_equipment_maintenance_due</code>)</h2>
+    <table><tr><th>Equipment</th><th>Condition</th><th>Status</th><th>Days since service</th></tr>
+    <% equipment.forEach(r => { %><tr><td><%= r.equipment_name %></td><td><%= r.condition %></td><td><%= r.status %></td><td><%= r.days_since_service ?? 'never' %></td></tr><% }) %>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>

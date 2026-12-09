@@ -1,0 +1,31 @@
+<%- include('partials/header', { title: 'Attendance' }) %>
+<div class="card">
+  <h2>Check in</h2>
+  <p class="muted">Calls <code>sp_check_in</code>. The trigger <code>trg_attendance_check</code> refuses expired, suspended or already-inside members.</p>
+  <form class="form" method="post" action="/attendance/checkin">
+    <label>Member <select name="member_id"><% members.forEach(m => { %><option value="<%= m.member_id %>"><%= m.member_name %> · <%= m.phone %><%= m.status !== 'Active' ? ' (' + m.status + ')' : '' %></option><% }) %></select></label>
+    <div><button class="ok">Check in</button></div>
+  </form>
+</div>
+<div class="grid">
+  <div class="card">
+    <h2>In the gym now</h2>
+    <table><tr><th>Member</th><th>Since</th><th></th></tr>
+    <% inside.forEach(a => { %>
+      <tr><td><a href="/members/<%= a.member_id %>"><%= a.member_name %></a></td><td><%= fmtDate(a.check_in_time) %> <%= fmtTime(a.check_in_time) %></td>
+        <td><form class="inline" method="post" action="/attendance/checkout"><input type="hidden" name="member_id" value="<%= a.member_id %>"><button class="secondary">Check out</button></form></td></tr>
+    <% }) %>
+    <% if (!inside.length) { %><tr><td colspan="3" class="muted">Nobody inside</td></tr><% } %>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Today's log</h2>
+    <table><tr><th>Member</th><th>In</th><th>Out</th></tr>
+    <% today.forEach(a => { %>
+      <tr><td><%= a.member_name %></td><td><%= fmtTime(a.check_in_time) %></td><td><%= a.check_out_time ? fmtTime(a.check_out_time) : '—' %></td></tr>
+    <% }) %>
+    <% if (!today.length) { %><tr><td colspan="3" class="muted">No visits today</td></tr><% } %>
+    </table>
+  </div>
+</div>
+<%- include('partials/footer') %>
