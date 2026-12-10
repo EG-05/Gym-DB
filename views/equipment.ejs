@@ -14,7 +14,7 @@
   <p class="muted">Reporting a Poor/Broken condition puts the item Under Maintenance (trigger <code>trg_equipment_status</code>); logging maintenance (<code>sp_log_maintenance</code>) makes it Available again. Rows in red have not been serviced for more than 7 days.</p>
   <table><tr><th>Name</th><th>Category</th><th>Condition</th><th>Status</th><th>Last service</th><th>Actions</th></tr>
   <% equipment.forEach(e => { %>
-    <tr style="<%= e.service_due ? 'background:#fff5f5' : '' %>"><td><%= e.equipment_name %></td><td><%= e.category %></td><td><%= e.condition %></td>
+    <tr class="<%= e.service_due ? 'due' : '' %>"><td><%= e.equipment_name %></td><td><%= e.category %></td><td><%= e.condition %></td>
       <td><span class="badge b-<%= e.status.split(' ')[0] %>"><%= e.status %></span></td>
       <td><%= fmtDate(e.last_maintenance_date) %> <span class="muted">(<%= e.days_since_service ?? '-' %> d)</span></td>
       <td>
